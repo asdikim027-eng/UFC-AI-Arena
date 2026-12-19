@@ -1,0 +1,35 @@
+
+name: Unpack UFC AI Arena
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract game project
+        run: |
+          ZIP=$(find . -maxdepth 2 -type f -iname '*.zip' | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "ZIP archive not found"
+            exit 1
+          fi
+          mkdir -p /tmp/ufc-project
+          unzip -q "$ZIP" -d /tmp/ufc-project
+          cp -R /tmp/ufc-project/. .
+          rm "$ZIP"
+
+      - name: Save extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract UFC AI Arena project" || exit 0
+          git push
